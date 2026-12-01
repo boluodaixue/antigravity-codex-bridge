@@ -2,18 +2,25 @@
 
 **English** | [简体中文](README.zh-CN.md)
 
-Dispatch tasks from **official Antigravity** to your local **OpenAI Codex** and have every dispatched session appear **directly under the matching project in Codex Desktop** — zero third-party OAuth proxies, zero external dependencies, and full `--resume` follow-up support.
+A dual-agent workflow & zero-dependency bridge that pairs **Antigravity as your Tech Lead / Coordinator** with **local OpenAI Codex as your Execution & Computer Use Worker** — keeping 100% official first-party clients (zero OAuth proxy risk) while making every dispatched task appear **directly under the matching project in Codex Desktop**.
 
 ![Antigravity to Codex Desktop Bridge Preview](assets/demo-preview.png)
 
-## Why This Exists
+## Why This Exists (3 Real Pain Points Solved)
 
-- When delegating to Codex via headless `codex exec`, Codex writes `source = exec` into its local database — **Codex Desktop hides these sessions by default**, turning worker runs into a black box.
-- Routing a personal Antigravity OAuth account through third-party multi-agent orchestrators just to view sessions introduces unnecessary ToS / account-suspension risk.
-- This project wraps the official built-in **`codex app-server` (JSON-RPC 2.0)** protocol in a <200-line zero-dependency Python script, creating sessions with `source = vscode` and your target `cwd`:
-  - **100% official first-party clients** (Antigravity + local Codex CLI), no third-party auth proxy;
-  - **Visible & project-grouped in Codex Desktop**: sessions land directly under the matching project folder;
-  - **Seamless rework via `--resume <THREAD_ID>`**: continue the exact same Codex thread without losing context.
+1. **Skip Codex's overly defensive, hard-to-read replies**: Talking directly to Codex often means wading through verbose caveats, defensive phrasing, and dense low-level logs. With **Antigravity as your coordinator**, you converse naturally with Antigravity; Antigravity scopes the plan, briefs Codex with precise context, independently verifies the `git diff` and tests, and translates the outcome back into clear, readable conclusions.
+2. **Keep Codex's heavy execution & native Computer Use superpowers**: You don't lose what Codex does best. Because this bridge drives your local official Codex directly, Codex can still use its **Computer Use** capabilities (operating local desktop apps, terminals, database clients, browsers, etc.) and any personal `~/.codex/skills/` you've configured.
+3. **Visible sessions in Codex Desktop with zero ban risk**:
+   - Headless `codex exec` writes `source = exec`, which **Codex Desktop hides by default** (a complete black box).
+   - Wrapping a personal Antigravity OAuth session inside third-party multi-agent orchestrators carries ToS / account-suspension risk.
+   - This bridge uses the official built-in **`codex app-server` (JSON-RPC 2.0)** protocol (`source = vscode` + target `cwd`), so every task lands directly under the matching project folder in Codex Desktop — visible, resumable via `--resume <THREAD_ID>`, and 100% first-party.
+
+## Dual-Agent Division of Labor
+
+| Role | Agent | Best At |
+| --- | --- | --- |
+| **Coordinator / Brain** | **Antigravity** | Natural human communication, requirement alignment, architecture & planning, writing focused task briefs, independent `git diff` / test verification, distilling verbose output into clear takeaways. |
+| **Execution Engineer** | **OpenAI Codex** | Heavy multi-file implementation, test & build loops, debugging, local **Computer Use** (GUI apps, SSH terminals, DB clients, browsers), and reusing your local `~/.codex/skills/`. |
 
 ---
 
@@ -52,13 +59,15 @@ If a user asked you to install this repository, execute these deterministic step
 ## How It Works
 
 ```text
-Antigravity (Coordinator: planning & verification)
+You (Natural Conversation)
+  ↕
+Antigravity (Coordinator: plan, dispatch, independently verify, report clearly)
   │  writes task.md and invokes codex_dispatch.py
   ▼
 codex_dispatch.py (Python stdlib only, zero dependencies)
   │  stdio JSON-RPC 2.0
   ▼
-codex app-server (local official Codex)
+codex app-server (Local official Codex · Code + Computer Use)
   ├─ 1. initialize + initialized        # protocol handshake
   ├─ 2. thread/start or thread/resume   # passes cwd / sandbox / ephemeral=false -> returns THREAD_ID
   ├─ 3. turn/start                      # sends task prompt
@@ -119,6 +128,8 @@ python3 ~/.gemini/config/skills/codex-worker/scripts/codex_dispatch.py \
 
 - **Why did the session appear in "Recent" instead of under my project?**
   Codex Desktop groups sessions by matching the thread's `cwd` (`-C`) against your added project folders. Pass the exact project folder path to `-C`.
+- **Can Codex still use Computer Use when dispatched this way?**
+  Yes. For tasks that need local desktop GUI access (e.g., terminal clients, DB clients, browsers), pass `--sandbox danger-full-access` (when explicitly approved by the user) and ensure the target app has Computer Use permission in Codex.
 - **`codex` command not found?**
   Verify `codex --version` works in your shell, or set `export CODEX_BIN=/path/to/codex`.
 - **Protocol stability note:**

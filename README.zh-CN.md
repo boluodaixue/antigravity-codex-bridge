@@ -2,18 +2,27 @@
 
 [English](README.md) | **简体中文**
 
-让 **官方 Antigravity** 调度本机 **OpenAI Codex** 干活时，每一个被派发的 Codex 会话都能**直接出现在 Codex 桌面端对应的项目列表下**——零第三方 OAuth 代理、零第三方依赖、支持原会话 `--resume` 续接。
+一套让 **Antigravity 当主控大脑、本机 OpenAI Codex 当执行与 Computer Use 工程师** 的开源双 Agent 协作方案——坚持 100% 官方第一方客户端（零 OAuth 代理风控），同时让每一个被派发的 Codex 任务都**直接出现在 Codex 桌面端对应的项目列表下**。
 
 ![Antigravity → Codex 桌面端联动效果](assets/demo-preview.png)
 
-## 为什么做这个工具？
+## 为什么做这个方案？（直击 3 个真实痛点）
 
-- 传统通过无头命令 `codex exec` 派活时，Codex 在本地数据库写入 `source = exec`，**Codex 桌面端默认隐藏这类会话**，过程完全是黑盒；
-- 如果为了看会话而把个人 Antigravity 账号挂进第三方多 Agent 编排器，又存在触碰第三方 OAuth 风控（ToS）的顾虑。
-- 本项目使用一个不到 200 行的零依赖 Python 脚本，直接通过官方自带的 **`codex app-server`（JSON-RPC 2.0）** 协议通信，写入 `source = vscode` 并携带目标 `cwd`：
-  - **100% 官方第一方客户端**（Antigravity + 本机 Codex），无第三方账号代理；
-  - **会话按项目自动归类可见**：在 Codex 桌面端对应项目下直接看到任务记录与过程；
-  - **支持原会话续接**：返工或追问时传入 `--resume <THREAD_ID>` 沿用同一上下文。
+1. **告别 Codex “防御性拉满、回复晦涩、阅读困难”**：
+   直接和 Codex 对话，经常要啃一大段过度谨慎、生硬冗长、夹杂大量免责与底层细节的回复，心智负担很重。让 **Antigravity 当你的技术主管和“人话翻译官”**：你只需要用自然流畅的语言和 Antigravity 对齐需求与方案，由 Antigravity 把上下文精准打包派给 Codex，干完后再由 Antigravity 独立核对 `git diff` 与测试，提炼成**清晰易懂的结论**汇报给你。
+2. **完整保留 Codex 的强执行力与独有 Computer Use 能力**：
+   因为底层直接驱动的是你本机官方 Codex，所以 Codex 擅长的复杂代码修改、单测构建，以及 Antigravity 不擅长的 **本机 Computer Use 桌面操作**（操作终端客户端、数据库客户端、浏览器等 GUI 软件）和你自己在 `~/.codex/skills/` 配的技能都能完整发挥。
+3. **兼得“零封号风险”与“Codex 桌面端按项目可见”**：
+   - 传统用无头 `codex exec` 派活时，Codex 写入 `source = exec`，**Codex 桌面端默认隐藏这类会话**，过程完全是黑盒；
+   - 为了看会话而把个人 Antigravity 账号挂进第三方多 Agent 编排器，又有触碰第三方 OAuth 风控（ToS）的顾虑；
+   - 本项目用不到 200 行的零依赖 Python 脚本走官方自带的 **`codex app-server`（JSON-RPC 2.0）** 协议（`source = vscode` + 指定 `cwd`），**零第三方代理**，且每个任务直接归类显示在 Codex 桌面端对应项目下，随时可看过程、可接管、可 `--resume <THREAD_ID>` 续接。
+
+## 双 Agent 互补分工
+
+| 角色 | 代理 | 擅长领域 |
+| --- | --- | --- |
+| **主控大脑 / 技术主管** | **Antigravity** | 自然人话沟通、需求澄清、方案设计、精准拆解任务单、独立核对 `git diff` 与测试、把 Codex 晦涩冗长的输出翻译成清晰结论。 |
+| **执行工程师** | **OpenAI Codex** | 复杂多文件代码实施、测试与构建、深度排障、本机 **Computer Use**（操作终端/数据库/浏览器等桌面软件）、自动复用本机 `~/.codex/skills/`。 |
 
 ---
 
@@ -50,13 +59,15 @@
 ## 工作原理
 
 ```text
-Antigravity (主控 / 规划与验收)
+你（自然语言沟通）
+  ↕
+Antigravity（主控大脑：定方案、派任务、独立验收、人话汇报）
   │  写入 task.md 并调用 codex_dispatch.py
   ▼
-codex_dispatch.py (Python 标准库，零外部依赖)
+codex_dispatch.py（Python 标准库，零外部依赖）
   │  stdio JSON-RPC 2.0
   ▼
-codex app-server (本机官方 Codex)
+codex app-server（本机官方 Codex · 编码 + Computer Use）
   ├─ 1. initialize + initialized        # 协议握手
   ├─ 2. thread/start 或 thread/resume   # 传入 cwd / sandbox / ephemeral=false -> 返回 THREAD_ID
   ├─ 3. turn/start                      # 发送任务内容
@@ -117,6 +128,8 @@ python3 ~/.gemini/config/skills/codex-worker/scripts/codex_dispatch.py \
 
 - **为什么会话出现在“最近”而不在我的项目下？**
   Codex 桌面端按 `-C` 传入的 `cwd` 归类会话。确保 `-C` 传入的路径与你在 Codex 桌面端中添加的项目目录一致。
+- **这样派发还能用 Codex 的 Computer Use 吗？**
+  可以。涉及操作本机桌面软件（终端、数据库客户端、浏览器等）且已获用户明确批准时，传入 `--sandbox danger-full-access`，并确保目标 App 已在 Codex 中获得 Computer Use 授权即可。
 - **提示找不到 `codex` 命令？**
   请先确认终端能运行 `codex --version`，或在运行前设置 `export CODEX_BIN=/path/to/codex`。
 - **关于 `codex app-server` 协议稳定性**：
