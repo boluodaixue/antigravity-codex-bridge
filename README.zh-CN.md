@@ -21,8 +21,8 @@
 
 | 角色 | 代理 | 擅长领域 |
 | --- | --- | --- |
-| **主控大脑 / 技术主管** | **Antigravity** | 自然人话沟通、需求澄清、方案设计、精准拆解任务单、独立核对 `git diff` 与测试、把 Codex 晦涩冗长的输出翻译成清晰结论。 |
-| **执行工程师** | **OpenAI Codex** | 复杂多文件代码实施、测试与构建、深度排障、本机 **Computer Use**（操作终端/数据库/浏览器等桌面软件）、自动复用本机 `~/.codex/skills/`。 |
+| **主控大脑 / 技术主管** | **Antigravity** | 自然人话沟通、需求澄清、方案设计、维护协调与记忆文档、零逻辑风险微改动（单文件 ≤10 行且无需测试）、独立核对 `git diff` 与测试、过滤 Codex 晦涩套话并保留硬事实汇报。 |
+| **执行工程师** | **OpenAI Codex** | 所有业务逻辑修改、多文件或超 10 行改动、测试与构建、深度排障、Git 写操作、本机 **Computer Use**（操作终端/数据库/浏览器等桌面软件）、自动复用本机 `~/.codex/skills/`。 |
 
 ---
 
@@ -31,7 +31,7 @@
 直接把下面这段话发给你的 **Antigravity**：
 
 ```text
-请读取 https://github.com/boluodaixue/antigravity-codex-bridge ，按 README 里的 AI 自动安装步骤帮我把 codex-worker 全局安装到本机，并用 --check 验证环境；如果我都准备好了，再在当前项目跑一次最小只读联通测试，让我确认 Codex 桌面端能看到会话。
+请读取 https://github.com/boluodaixue/antigravity-codex-bridge ，按 README 里的 AI 自动安装步骤帮我把 codex-worker 全局安装到本机（并加上 --with-global-rule），用 --check 验证环境；如果我都准备好了，再在当前项目跑一次最小只读联通测试，让我确认 Codex 桌面端能看到会话。
 ```
 
 ### For AI Agents (Automated Installation Steps)
@@ -40,9 +40,9 @@
    ```bash
    git clone --depth 1 https://github.com/boluodaixue/antigravity-codex-bridge.git /tmp/antigravity-codex-bridge
    ```
-2. 执行幂等安装脚本（默认全局安装到 `~/.gemini/config/skills/codex-worker`，单项目可传 `--project <dir>`）：
+2. 执行幂等安装脚本（默认全局安装到 `~/.gemini/config/skills/codex-worker`；加上 `--with-global-rule` 可同时在无冲突时写入 `~/.gemini/config/GEMINI.md` 常驻主控规则；单项目可传 `--project <dir>`）：
    ```bash
-   bash /tmp/antigravity-codex-bridge/install.sh
+   bash /tmp/antigravity-codex-bridge/install.sh --with-global-rule
    ```
 3. 运行环境自检（不消耗模型额度）：
    ```bash

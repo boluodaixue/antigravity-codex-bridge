@@ -1,18 +1,18 @@
 ---
 name: codex-worker
-description: Use Antigravity as the coordinator brain to dispatch implementation, debugging, and local Computer Use tasks to OpenAI Codex via `codex app-server`, so every session appears directly under the matching project in Codex Desktop.
+description: Use Antigravity (Tech Lead / Brain) to dispatch work to local OpenAI Codex (Execution & Computer Use Engineer) via `codex app-server`, so every session appears under the matching project in Codex Desktop. Auto-trigger by default for business-logic edits, multi-file or >10-line code changes, tests/builds, deep debugging, Git write ops, or local Computer Use tasks — no need to wait for the user to ask.
 ---
 
 # Antigravity (Coordinator) → Codex (Execution & Computer Use Worker)
 
-Antigravity acts as the **Tech Lead & communication layer**: clarify requirements with the user in clear, natural language, confirm the plan, dispatch a focused task brief to Codex, independently verify the results, and distill Codex's often verbose/defensive output into concise, human-readable conclusions.
+Antigravity acts as the **Tech Lead & communication layer**: clarify requirements with the user in clear, natural language, confirm the plan, handle only trivial micro-edits (single file, ≤ 10 lines, zero logic risk, no tests/builds needed) or coordination docs, dispatch all other execution tasks to Codex, independently verify the results, and distill Codex's output into concise, human-readable conclusions.
 
-Codex acts as the **Execution Engineer**: handle heavy multi-file implementation, test/build execution, debugging, and local **Computer Use** operations (e.g., desktop terminals, database clients, browsers) while reusing the user's local `~/.codex/skills/`.
+Codex acts as the **Execution Engineer**: handle all business-logic changes, multi-file or >10-line edits, test/build execution, deep debugging, Git write ops, and local **Computer Use** operations (e.g., desktop terminals, database clients, browsers) while reusing the user's local `~/.codex/skills/`.
 
 ## 1. Before Dispatching
 
 1. Check the target repository root (`git rev-parse --show-toplevel` if inside a Git repo) and current `git status --short`.
-2. For write or Computer Use tasks, confirm the plan, target scope, and verification criteria with the user first.
+2. Read-only deep investigation can be dispatched directly; for code writes, deployments, or Computer Use mutations, confirm the plan, target scope, and verification criteria with the user first.
 3. For read-only investigation, use `--sandbox read-only`.
 4. Write a self-contained task prompt to a temporary `$run_dir/task.md` containing:
    - Goal and exact files/context already verified (avoid redundant re-exploration);
@@ -34,6 +34,7 @@ python3 ~/.gemini/config/skills/codex-worker/scripts/codex_dispatch.py \
 
 - `-C "$repo"`: Absolute path of the project folder. **Codex Desktop groups the visible session under the project matching this `cwd`.**
 - `--sandbox`: `read-only`, `workspace-write`, or `danger-full-access` (required when user-approved Computer Use / local desktop ops are needed).
+- **Concurrency limit**: Keep **at most 3 concurrent Codex CLI instances** running at once; wait for an active task to finish before dispatching another.
 - Record the printed `THREAD_ID=...` in the conversation for follow-ups.
 
 ## 3. Independently Verify, Distill, and Resume
@@ -41,7 +42,7 @@ python3 ~/.gemini/config/skills/codex-worker/scripts/codex_dispatch.py \
 After `TURN_STATUS=completed`:
 1. Read `$run_dir/final.md`.
 2. Independently verify `git status --short`, `git diff`, and relevant targeted tests.
-3. **Translate & report clearly**: do not dump Codex's raw defensive boilerplate onto the user — present a concise, plain-language summary of what changed, what was verified, any remaining risks, and the `THREAD_ID`.
+3. **Translate & report clearly**: filter out Codex's verbose defensive boilerplate and repeated disclaimers, **without omitting hard facts** — always preserve changed files, exact error messages (if any), verification results, unverified risks, and `THREAD_ID`.
 
 If follow-up or rework is needed, resume the **same** Codex session using `--resume "$thread_id"` (preserving the same `-C "$repo"` and `--sandbox`):
 

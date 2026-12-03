@@ -6,6 +6,7 @@ SKILL_SRC="$SCRIPT_DIR/skill"
 
 MODE="global"
 PROJECT_DIR=""
+WITH_GLOBAL_RULE=false
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -22,14 +23,19 @@ while [[ $# -gt 0 ]]; do
       fi
       shift 2
       ;;
+    --with-global-rule)
+      WITH_GLOBAL_RULE=true
+      shift
+      ;;
     -h|--help)
       cat <<'EOF'
-Usage: ./install.sh [--global | --project <dir>]
+Usage: ./install.sh [--global | --project <dir>] [--with-global-rule]
 
 Options:
-  --global           Install to ~/.gemini/config/skills/codex-worker (default, works across all workspaces)
-  --project <dir>    Install to <dir>/.agents/skills/codex-worker (single workspace only)
-  -h, --help         Show this help message
+  --global            Install to ~/.gemini/config/skills/codex-worker (default, works across all workspaces)
+  --project <dir>     Install to <dir>/.agents/skills/codex-worker (single workspace only)
+  --with-global-rule  Also install always-on coordinator/worker rules to ~/.gemini/config/GEMINI.md (if not already present)
+  -h, --help          Show this help message
 EOF
       exit 0
       ;;
@@ -68,6 +74,18 @@ PY
 fi
 
 echo "Installed codex-worker skill to: $TARGET_DIR"
+
+if [[ "$WITH_GLOBAL_RULE" == true ]]; then
+  RULE_DEST="$HOME/.gemini/config/GEMINI.md"
+  mkdir -p "$(dirname "$RULE_DEST")"
+  if [[ -f "$RULE_DEST" ]]; then
+    echo "Notice: $RULE_DEST already exists; skipped overwriting. Review $SKILL_SRC/GEMINI.md to merge manually if desired."
+  else
+    cp "$SKILL_SRC/GEMINI.md" "$RULE_DEST"
+    echo "Installed always-on global coordinator rule to: $RULE_DEST"
+  fi
+fi
+
 echo "Checking local Codex CLI..."
 if python3 "$TARGET_DIR/scripts/codex_dispatch.py" --check; then
   echo "Ready! Antigravity can now dispatch visible Codex sessions."

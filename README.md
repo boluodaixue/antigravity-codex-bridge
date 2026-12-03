@@ -19,8 +19,8 @@ A dual-agent workflow & zero-dependency bridge that pairs **Antigravity as your 
 
 | Role | Agent | Best At |
 | --- | --- | --- |
-| **Coordinator / Brain** | **Antigravity** | Natural human communication, requirement alignment, architecture & planning, writing focused task briefs, independent `git diff` / test verification, distilling verbose output into clear takeaways. |
-| **Execution Engineer** | **OpenAI Codex** | Heavy multi-file implementation, test & build loops, debugging, local **Computer Use** (GUI apps, SSH terminals, DB clients, browsers), and reusing your local `~/.codex/skills/`. |
+| **Coordinator / Brain** | **Antigravity** | Natural human communication, requirement alignment, architecture & planning, coordination/memory docs, trivial micro-edits (single file, ≤10 lines, zero logic risk), independent `git diff` / test verification, distilling verbose output into clear takeaways (preserving hard facts). |
+| **Execution Engineer** | **OpenAI Codex** | All business-logic changes, multi-file or >10-line edits, test & build loops, deep debugging, Git write ops, local **Computer Use** (GUI apps, SSH terminals, DB clients, browsers), and reusing your local `~/.codex/skills/`. |
 
 ---
 
@@ -29,7 +29,7 @@ A dual-agent workflow & zero-dependency bridge that pairs **Antigravity as your 
 Paste this directly into your **Antigravity** chat:
 
 ```text
-Please read https://github.com/boluodaixue/antigravity-codex-bridge, follow the "For AI Agents" installation steps in the README to install the codex-worker skill globally, run --check to verify my environment, and if ready, run a minimal read-only dispatch in my current project so I can verify it appears in Codex Desktop.
+Please read https://github.com/boluodaixue/antigravity-codex-bridge, follow the "For AI Agents" installation steps in the README to install the codex-worker skill globally (with --with-global-rule), run --check to verify my environment, and if ready, run a minimal read-only dispatch in my current project so I can verify it appears in Codex Desktop.
 ```
 
 ### For AI Agents (Automated Installation Steps)
@@ -40,9 +40,9 @@ If a user asked you to install this repository, execute these deterministic step
    ```bash
    git clone --depth 1 https://github.com/boluodaixue/antigravity-codex-bridge.git /tmp/antigravity-codex-bridge
    ```
-2. Run the idempotent installer (installs globally to `~/.gemini/config/skills/codex-worker` by default, or pass `--project <dir>` for a single repo):
+2. Run the idempotent installer (installs globally to `~/.gemini/config/skills/codex-worker`; pass `--with-global-rule` to also install the always-on `GEMINI.md` coordinator whitelist if not already present, or `--project <dir>` for a single repo):
    ```bash
-   bash /tmp/antigravity-codex-bridge/install.sh
+   bash /tmp/antigravity-codex-bridge/install.sh --with-global-rule
    ```
 3. Verify local `codex` CLI detection (zero model calls, zero cost):
    ```bash
