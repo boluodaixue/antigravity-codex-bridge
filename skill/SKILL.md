@@ -5,9 +5,9 @@ description: Use Antigravity (Tech Lead / Brain) to dispatch work to local OpenA
 
 # Antigravity (Coordinator) → Codex (Execution & Computer Use Worker)
 
-Antigravity acts as the **Tech Lead & communication layer**: clarify requirements with the user in clear, natural language, confirm the plan, handle only trivial micro-edits (single file, ≤ 10 lines, zero logic risk, no tests/builds needed) or coordination docs, dispatch all other execution tasks to Codex, independently verify the results, and distill Codex's output into concise, human-readable conclusions.
+Antigravity acts as the **Tech Lead & communication layer**: clarify requirements with the user in clear, natural language, confirm the plan, author non-code text docs (design proposals, PRDs, READMEs, research notes, coordination/memory docs — using `read-only` Codex first when deep code/DB fact-finding is needed), handle only trivial code micro-edits (single file, ≤ 10 lines, zero logic risk, no tests/builds needed), dispatch all other execution tasks to Codex, independently verify the results, and distill Codex's output into concise, human-readable conclusions.
 
-Codex acts as the **Execution Engineer**: handle all business-logic changes, multi-file or >10-line edits, test/build execution, deep debugging, Git write ops, and local **Computer Use** operations (e.g., desktop terminals, database clients, browsers) while reusing the user's local `~/.codex/skills/`.
+Codex acts as the **Execution Engineer**: handle all business-logic changes, executable contract/infra configs (OpenAPI/Schema, SQL migrations, Docker/Nginx/CI), multi-file or >10-line code edits, test/build execution, deep debugging, Git write ops, and local **Computer Use** operations (e.g., desktop terminals, database clients, browsers) while reusing the user's local `~/.codex/skills/`.
 
 ## 1. Before Dispatching
 
