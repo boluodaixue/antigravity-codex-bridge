@@ -124,6 +124,25 @@ python3 ~/.gemini/config/skills/codex-worker/scripts/codex_dispatch.py \
 
 ---
 
+## Real-World Lessons & Best Practices (Battle-Tested Updates)
+
+This workflow is actively refined from daily production use. Key pitfalls we hit and baked directly into `skill/GEMINI.md` and `skill/SKILL.md`:
+
+1. **High concurrency (5–6 parallel Codex CLIs) causes rate-limiting, slowdowns, and perceived "quality degradation"**
+   - *What happened*: Running 5–6 Codex CLI instances simultaneously quickly exhausted burst windows, causing severe slowdowns and noticeably degraded output quality.
+   - *Fix*: **Cap concurrency at 3** — independent modules/repos can still run up to 3 in parallel without bottlenecking daily work; only serialize conflicting file edits or desktop-focus Computer Use ops, and back off to 1–2 if slowdowns appear.
+2. **Cold-starting new sessions for the same topic burns quota and context**
+   - *What happened*: Spawning a brand-new Codex thread for every follow-up forced Codex to re-read the repo from scratch each time.
+   - *Fix*: **Reuse `THREAD_ID` via `--resume`** for follow-ups, rework, and consecutive tasks on the same module.
+3. **Blindly waiting on background long-running tasks misses completions and silent hangs**
+   - *What happened*: When Codex ran in the background on long tasks, the coordinator sometimes waited indefinitely — unaware that Codex had already finished, errored out, or stalled waiting on input/permissions.
+   - *Fix*: **Automatic watchdog inspection** — always attach a timeout notification (e.g. `NotificationTimeoutSeconds=120..180`) to background dispatches. When it fires, inspect the process status, `events.jsonl` tail/mtime, and `final.md`: verify and report immediately if done, or surface the exact blocker / stop the run if stuck.
+4. **Skill descriptions alone get skipped on "small" edits**
+   - *What happened*: Without a global coordinator rule, Antigravity occasionally edited business logic directly instead of dispatching to Codex.
+   - *Fix*: Ship `skill/GEMINI.md` (`install.sh --with-global-rule`) with an explicit **Coordinator Whitelist** (only single-file, ≤10-line, zero-logic-risk micro-edits or docs stay in Antigravity; everything else auto-dispatches).
+
+---
+
 ## FAQ
 
 - **Why did the session appear in "Recent" instead of under my project?**

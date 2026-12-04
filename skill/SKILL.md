@@ -34,7 +34,11 @@ python3 ~/.gemini/config/skills/codex-worker/scripts/codex_dispatch.py \
 
 - `-C "$repo"`: Absolute path of the project folder. **Codex Desktop groups the visible session under the project matching this `cwd`.**
 - `--sandbox`: `read-only`, `workspace-write`, or `danger-full-access` (required when user-approved Computer Use / local desktop ops are needed).
-- **Concurrency limit**: Keep **at most 3 concurrent Codex CLI instances** running at once; wait for an active task to finish before dispatching another.
+- **Concurrency limit (max 3)**: Keep **at most 3 concurrent Codex CLI instances** running at once (independent tasks/repos can safely run up to 3 in parallel; serialize overlapping file edits or Computer Use desktop ops, and temporarily drop to 1–2 if slowdowns/throttling occur). Wait for active tasks to finish before dispatching more.
+- **Prefer session reuse**: For consecutive tasks or rework on the same topic/module, pass `--resume "$thread_id"` instead of starting a fresh session to cut redundant cold starts and token burn.
+- **Auto-inspect long-running tasks**: When running a background Codex task, always set a watchdog timeout notification (e.g., `NotificationTimeoutSeconds=120` for quick tasks or `180` for heavy builds/edits). When notified, actively check task status, `events.jsonl` (recent events / last modified time), and `final.md`:
+  - If Codex already completed or exited with an error, collect the output and report immediately;
+  - If stalled (no new events, stuck waiting on interactive input/permissions, or looping on errors), stop the run or report the exact blocker to the user instead of waiting silently.
 - Record the printed `THREAD_ID=...` in the conversation for follow-ups.
 
 ## 3. Independently Verify, Distill, and Resume
